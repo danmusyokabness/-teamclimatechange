@@ -1,0 +1,59 @@
+---
+import { SITE } from '../lib/site';
+const { title, description, path = '/' } = Astro.props;
+const url = new URL(path, Astro.site).href;
+const ld = { '@context': 'https://schema.org', '@type': 'NGO', name: SITE.name, alternateName: SITE.short, url: Astro.site.href, email: SITE.email,
+  description, slogan: 'Empowering communities. Conserving nature.', sameAs: [SITE.facebook],
+  address: { '@type': 'PostalAddress', addressLocality: 'Naivasha', addressRegion: 'Nakuru County', addressCountry: 'KE' }, areaServed: 'Nakuru County, Kenya' };
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{title}</title><meta name="description" content={description} /><link rel="canonical" href={url} />
+  <meta property="og:type" content="website" /><meta property="og:title" content={title} /><meta property="og:description" content={description} />
+  <meta property="og:url" content={url} /><meta property="og:image" content={new URL('/img/share.jpg', Astro.site).href} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="/img/logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet" />
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="bar"><a class="brand" href="/"><img src="/img/logo.png" alt="" width="44" height="44" /><span>{SITE.name}</span></a>
+    <nav aria-label="Main"><a href="/#work">What we do</a><a href="/#updates">Updates</a><a href="/#give">Donate</a><a href="/#contact">Contact</a></nav></header>
+  <main id="main"><slot /></main>
+  <footer><p>{SITE.name}, a registered community-based environmental organization in Naivasha, Nakuru County, Kenya.</p>
+    <p><a href={`mailto:${SITE.email}`}>{SITE.email}</a> · <a href={SITE.facebook}>Facebook</a></p></footer>
+</body>
+</html>
+<style is:global>
+:root{--navy:#1f3a5f;--ink:#14243b;--leaf:#0a8f4a;--sun:#f2a33a;--sand:#f4f2ec;--white:#fff}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font:18px/1.65 'Source Serif 4',Georgia,serif;color:var(--ink);background:var(--white)}
+h1,h2,h3,nav,.btn,.brand{font-family:Montserrat,system-ui,sans-serif}
+.skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;background:var(--white);padding:8px;z-index:9}
+.bar{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;padding:12px 5vw;background:var(--navy)}
+.brand{display:flex;align-items:center;gap:10px;color:var(--white);text-decoration:none;font-weight:700}
+.brand img{background:var(--white);border-radius:6px}
+nav{display:flex;gap:18px;flex-wrap:wrap}nav a{color:var(--white);text-decoration:none;font-weight:500}
+a:focus-visible,.btn:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+.wrap{max-width:68rem;margin:0 auto;padding:56px 5vw}
+.hero{background:var(--navy);color:var(--white)}
+.hero h1{font-size:clamp(2rem,6vw,4rem);line-height:1.08;margin:0 0 16px;font-weight:800;max-width:16ch}
+.hero p{max-width:40rem;font-size:1.15rem}
+.btn{display:inline-block;padding:13px 22px;border-radius:6px;background:var(--sun);color:var(--ink);font-weight:700;text-decoration:none;margin-right:12px}
+.btn.alt{background:transparent;color:var(--white);border:2px solid var(--white)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));background:var(--sand)}
+.facts div{padding:28px 5vw;border-left:4px solid var(--leaf)}
+.facts b{display:block;font:800 2.4rem Montserrat,sans-serif;color:var(--navy)}
+h2{font-size:clamp(1.5rem,3.5vw,2.2rem);color:var(--navy);margin:0 0 16px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:28px}
+.cols h3{margin:0 0 6px;color:var(--leaf)}
+.alt-bg{background:var(--sand)}
+.post{padding:16px 0;border-top:1px solid #d9d5c8}.post time{font:500 .9rem Montserrat,sans-serif;color:var(--leaf)}
+.post img{max-width:100%;height:auto;border-radius:6px}
+footer{background:var(--ink);color:#dfe6ef;padding:28px 5vw}footer a{color:var(--sun)}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>

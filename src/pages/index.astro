@@ -1,0 +1,39 @@
+---
+import Base from '../layouts/Base.astro';
+import { getUpdates } from '../lib/updates';
+import { SITE } from '../lib/site';
+const all = await getUpdates();
+const today = new Date().toISOString().slice(0, 10);
+const events = all.filter(u => u.kind === 'event' && u.event_date && u.event_date >= today).sort((a, b) => a.event_date!.localeCompare(b.event_date!));
+const news = all.filter(u => !events.includes(u)).slice(0, 6);
+const fmt = (d: string) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+---
+<Base title="Team Climate Change Naivasha | Tree planting and climate action in Naivasha, Kenya"
+  description="Team Climate Change Naivasha plants trees, protects wetlands near Lake Naivasha and empowers youth and women in Nakuru County, Kenya. Join us or donate.">
+  <section class="hero"><div class="wrap">
+    <h1>Empowering communities. Conserving nature.</h1>
+    <p>We are a registered community-based environmental organization in Naivasha, Nakuru County. Youth, women, persons with disabilities and senior citizens plant trees, clean up and build green livelihoods with us.</p>
+    <a class="btn" href="#give">Donate</a><a class="btn alt" href="#work">See our work</a>
+  </div></section>
+  <section class="facts" aria-label="Our impact">
+    <div><b>50,000+</b>trees planted in schools, riparian areas and public spaces</div>
+    <div><b>500+</b>youth and women trained in environmental leadership and green enterprise</div>
+    <div><b>30+</b>community forums on waste, wetlands and climate action</div>
+  </section>
+  <section id="work" class="wrap"><h2>What we do in Naivasha and Nakuru County</h2>
+    <div class="cols">
+      <div><h3>Trees and greening</h3><p>Tree planting with schools and communities, including Green Naivasha, our youth-led urban greening initiative.</p></div>
+      <div><h3>Waste and wetlands</h3><p>Community clean-ups, the 3Rs (reduce, reuse, recycle) and protection of wetlands around Lake Naivasha.</p></div>
+      <div><h3>Education and advocacy</h3><p>Environmental awareness forums, climate advocacy and policy dialogue with local stakeholders.</p></div>
+      <div><h3>Livelihoods</h3><p>Training and support for youth and women to start eco-friendly enterprises.</p></div>
+    </div></section>
+  <section id="updates" class="alt-bg"><div class="wrap"><h2>News and events</h2>
+    {events.length > 0 && <><h3>Coming up</h3>{events.map(e => <article class="post"><time datetime={e.event_date!}>{fmt(e.event_date!)}</time><h4>{e.title}</h4><p>{e.body}</p></article>)}</>}
+    {news.map(n => <article class="post"><time datetime={n.created_at}>{fmt(n.created_at)}</time><h4>{n.title}</h4>{n.photo_url && <img src={n.photo_url} alt={n.title} loading="lazy" width="640" />}<p>{n.body}</p></article>)}
+    {all.length === 0 && <p>Our latest events and news will appear here. Follow us on <a href={SITE.facebook}>Facebook</a> in the meantime.</p>}
+  </div></section>
+  <section id="give" class="wrap"><h2>Donate</h2>
+    <p>Online donations by M-Pesa and card are being set up. To give or partner with us now, email <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.</p></section>
+  <section id="contact" class="alt-bg"><div class="wrap"><h2>Contact</h2>
+    <p>Team Climate Change Naivasha, Naivasha, Nakuru County, Kenya.<br /><a href={`mailto:${SITE.email}`}>{SITE.email}</a></p></div></section>
+</Base>
