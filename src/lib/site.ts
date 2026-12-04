@@ -2,6 +2,7 @@ export const SITE = {
   name: 'Team Climate Change Naivasha',
   short: 'TCCN',
   email: 'teamclimatechangenaivasha@gmail.com',
-  facebook: 'https://www.facebook.com/TeamClimateChangeNaivasha', // TODO confirm exact URL
-  // TODO: phone left out until the team confirms the official number (profile shows several)
+  phoneDisplay: '0117 761 577',
+  phoneTel: '+254117761577',
+  facebook: 'https://www.facebook.com/TeamClimateChangeNaivasha', // from handle @TeamClimateChangeNaivasha; confirm it opens the page
 };

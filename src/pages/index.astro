@@ -27,13 +27,16 @@ const fmt = (d: string) => new Date(d).toLocaleDateString('en-GB', { day: 'numer
       <div><h3>Education and advocacy</h3><p>Environmental awareness forums, climate advocacy and policy dialogue with local stakeholders.</p></div>
       <div><h3>Livelihoods</h3><p>Training and support for youth and women to start eco-friendly enterprises.</p></div>
     </div></section>
-  <section id="updates" class="alt-bg"><div class="wrap"><h2>News and events</h2>
+  <section id="updates" class="tint"><div class="wrap"><h2>News and events</h2>
     {events.length > 0 && <><h3>Coming up</h3>{events.map(e => <article class="post"><time datetime={e.event_date!}>{fmt(e.event_date!)}</time><h4>{e.title}</h4><p>{e.body}</p></article>)}</>}
     {news.map(n => <article class="post"><time datetime={n.created_at}>{fmt(n.created_at)}</time><h4>{n.title}</h4>{n.photo_url && <img src={n.photo_url} alt={n.title} loading="lazy" width="640" />}<p>{n.body}</p></article>)}
     {all.length === 0 && <p>Our latest events and news will appear here. Follow us on <a href={SITE.facebook}>Facebook</a> in the meantime.</p>}
   </div></section>
-  <section id="give" class="wrap"><h2>Donate</h2>
-    <p>Online donations by M-Pesa and card are being set up. To give or partner with us now, email <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.</p></section>
-  <section id="contact" class="alt-bg"><div class="wrap"><h2>Contact</h2>
-    <p>Team Climate Change Naivasha, Naivasha, Nakuru County, Kenya.<br /><a href={`mailto:${SITE.email}`}>{SITE.email}</a></p></div></section>
+  <section id="give" class="band-green"><div class="wrap"><h2>Donate</h2>
+    <p>Online donations by M-Pesa and card are being set up. To give or partner with us now, call <a href={`tel:${SITE.phoneTel}`}>{SITE.phoneDisplay}</a> or email <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.</p></div></section>
+  <section id="contact" class="band-navy"><div class="wrap"><h2>Contact us</h2>
+    <ul class="contact-list"><li><strong>Team Climate Change Naivasha Organization</strong>, Naivasha, Nakuru County, Kenya</li>
+      <li>Mobile: <a href={`tel:${SITE.phoneTel}`}>{SITE.phoneDisplay}</a></li>
+      <li>Email: <a href={`mailto:${SITE.email}`}>{SITE.email}</a></li>
+      <li>Facebook: <a href={SITE.facebook}>@TeamClimateChangeNaivasha</a></li></ul></div></section>
 </Base>
