@@ -24,9 +24,11 @@ const mail = (s: string) => `mailto:${SITE.email}?subject=${encodeURIComponent(s
     <div><b>30+</b>community forums on waste, wetlands and climate action</div>
   </section>
   <section id="updates" class="tint"><div class="wrap"><h2>News and events</h2>
+    <div id="posts">
     {events.length > 0 && <><h3>Coming up</h3>{events.map(e => <article class="post"><time datetime={e.event_date!}>{fmt(e.event_date!)}</time><h4>{e.title}</h4><p>{e.body}</p></article>)}</>}
     {news.map(n => <article class="post"><time datetime={n.created_at}>{fmt(n.created_at)}</time><h4>{n.title}</h4>{n.photo_url && <img src={n.photo_url} alt={n.title} loading="lazy" width="640" />}<p>{n.body}</p></article>)}
     {all.length === 0 && <p>Our latest events and news will appear here. Follow us on <a href={SITE.facebook}>Facebook</a> or <a href={SITE.x}>X</a> in the meantime.</p>}
+    </div>
   </div></section>
   <section id="work" class="wrap"><h2>What we do</h2>
     <div class="cards">
@@ -44,3 +46,27 @@ const mail = (s: string) => `mailto:${SITE.email}?subject=${encodeURIComponent(s
       <article class="card"><h3>Invite us</h3><p>Want a climate awareness session or a planting day at your school, church or group?</p><a class="btn" href={mail('Invitation to TCCN')}>Send an invitation</a></article>
     </div></div></section>
 </Base>
+
+<script>
+// Shows posts made after the last build straight away. Search engines read the build-time copy above.
+const U = import.meta.env.PUBLIC_SUPABASE_URL, K = import.meta.env.PUBLIC_SUPABASE_ANON_KEY;
+if (U && K) fetch(`${U}/rest/v1/updates?published=eq.true&order=created_at.desc&limit=30`, { headers: { apikey: K, Authorization: `Bearer ${K}` } })
+  .then((r) => (r.ok ? r.json() : null)).then((rows) => {
+    if (!rows) return;
+    const box = document.getElementById('posts'); if (!box) return;
+    const today = new Date().toISOString().slice(0, 10);
+    const fmt = (d) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+    const up = rows.filter((u) => u.kind === 'event' && u.event_date >= today).sort((a, b) => a.event_date.localeCompare(b.event_date));
+    const news = rows.filter((u) => !up.includes(u)).slice(0, 6);
+    const make = (u, date) => {
+      const a = document.createElement('article'); a.className = 'post';
+      const t = document.createElement('time'); t.textContent = fmt(date); const h = document.createElement('h4'); h.textContent = u.title; a.append(t, h);
+      if (u.photo_url) { const im = document.createElement('img'); im.src = u.photo_url; im.alt = u.title; im.loading = 'lazy'; im.width = 640; a.append(im); }
+      const p = document.createElement('p'); p.textContent = u.body; a.append(p); return a;
+    };
+    box.textContent = '';
+    if (up.length) { const h = document.createElement('h3'); h.textContent = 'Coming up'; box.append(h, ...up.map((u) => make(u, u.event_date))); }
+    box.append(...news.map((u) => make(u, u.created_at)));
+    if (!rows.length) box.textContent = 'Our latest events and news will appear here.';
+  }).catch(() => {});
+</script>

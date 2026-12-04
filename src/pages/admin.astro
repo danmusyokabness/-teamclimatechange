@@ -1,0 +1,128 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Staff area | Team Climate Change Naivasha" description="Staff area for posting news and events." path="/admin" noindex={true}>
+<section class="wrap admin">
+  <h1>Staff area</h1>
+  <p id="msg" role="status" aria-live="polite"></p>
+  <form id="login">
+    <label>Email <input id="em" type="email" required autocomplete="username" /></label>
+    <label>Password <input id="pw" type="password" required autocomplete="current-password" /></label>
+    <button class="btn" type="submit">Sign in</button>
+  </form>
+  <div id="panel" hidden>
+    <p>Signed in as <strong id="who"></strong> <button id="out" class="btn ghost" type="button">Sign out</button></p>
+    <form id="post">
+      <h2 id="formTitle">New update</h2>
+      <label>Type <select id="kind"><option value="news">News</option><option value="event">Event</option></select></label>
+      <label id="dateRow" hidden>Event date <input id="date" type="date" /></label>
+      <label>Title <input id="title" required maxlength="140" /></label>
+      <label>Details <textarea id="body" rows="5"></textarea></label>
+      <label>Photo (optional) <input id="photo" type="file" accept="image/*" /></label>
+      <label class="chk"><input id="pub" type="checkbox" checked /> Show on the website</label>
+      <button class="btn" id="save" type="submit">Publish</button>
+      <button class="btn ghost" id="cancel" type="button" hidden>Cancel edit</button>
+    </form>
+    <h2>Your updates</h2>
+    <div id="list"></div>
+  </div>
+</section>
+</Base>
+<style is:global>
+.wrap.admin{max-width:42rem}.admin h1{color:var(--green-deep)}
+.admin form{display:grid;gap:14px;margin:18px 0}
+.admin label{display:grid;gap:4px;font:700 .9rem Montserrat,sans-serif;color:var(--navy)}
+.admin input,.admin select,.admin textarea{font:1rem 'Source Serif 4',Georgia,serif;padding:10px;border:1px solid #9bb3a2;border-radius:6px;width:100%}
+.admin .chk{display:flex;gap:8px;align-items:center}.admin .chk input{width:auto}
+.admin .btn{background:var(--green);color:#fff;border:0;cursor:pointer;font-size:1rem;margin-right:8px}
+.admin .btn.ghost{background:transparent;color:var(--green-deep);border:2px solid var(--green)}
+.admin .item{border-top:1px solid #cfe0d4;padding:12px 0;display:grid;gap:6px}
+.admin .item small{color:#4a5a50}.admin .item .btn{padding:6px 12px;font-size:.85rem}
+</style>
+<script>
+// @ts-nocheck
+const U = import.meta.env.PUBLIC_SUPABASE_URL, K = import.meta.env.PUBLIC_SUPABASE_ANON_KEY;
+const $ = (id) => document.getElementById(id);
+let sess = null, editing = null, rows = [];
+try { sess = JSON.parse(localStorage.getItem('tccn_s') || 'null'); } catch {}
+const say = (t, bad) => { $('msg').textContent = t; $('msg').style.color = bad ? '#b3261e' : 'inherit'; };
+const keep = (s) => { sess = s; try { s ? localStorage.setItem('tccn_s', JSON.stringify(s)) : localStorage.removeItem('tccn_s'); } catch {} };
+async function auth(grant, body) {
+  const r = await fetch(`${U}/auth/v1/token?grant_type=${grant}`, { method: 'POST', headers: { apikey: K, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  return r.ok ? r.json() : null;
+}
+async function refresh() {
+  const j = sess && await auth('refresh_token', { refresh_token: sess.refresh_token });
+  if (!j) return false;
+  keep({ access_token: j.access_token, refresh_token: j.refresh_token, email: sess.email }); return true;
+}
+async function api(path, o = {}) {
+  const h = { apikey: K, Authorization: 'Bearer ' + (sess ? sess.access_token : K), ...(o.json ? { 'Content-Type': 'application/json' } : {}), ...(o.headers || {}) };
+  const r = await fetch(U + path, { method: o.method || 'GET', headers: h, body: o.json ? JSON.stringify(o.json) : o.body });
+  if (r.status === 401) { if (!o.retried && await refresh()) return api(path, { ...o, retried: true }); out(); throw new Error('Please sign in again.'); }
+  if (!r.ok) throw new Error((await r.text()).slice(0, 200));
+  return r.status === 204 ? null : r.json().catch(() => null);
+}
+function out() { keep(null); $('panel').hidden = true; $('login').hidden = false; }
+async function show() {
+  $('login').hidden = true; $('panel').hidden = false; $('who').textContent = sess.email;
+  try { rows = await api('/rest/v1/updates?select=*&order=created_at.desc'); draw(); } catch (e) { say(e.message, true); }
+}
+function draw() {
+  const box = $('list'); box.textContent = '';
+  if (!rows.length) { box.textContent = 'Nothing posted yet.'; return; }
+  for (const r of rows) {
+    const d = document.createElement('div'); d.className = 'item';
+    const t = document.createElement('strong'); t.textContent = r.title;
+    const s = document.createElement('small');
+    s.textContent = (r.kind === 'event' ? 'Event ' + r.event_date : 'News') + ' · ' + (r.published ? 'Visible' : 'Hidden');
+    d.append(t, s);
+    const row = document.createElement('div');
+    for (const [label, fn] of [['Edit', () => edit(r)], [r.published ? 'Hide' : 'Show', () => patch(r, { published: !r.published })], ['Delete', () => del(r)]]) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'btn ghost'; b.textContent = label; b.onclick = fn; row.append(b);
+    }
+    d.append(row); box.append(d);
+  }
+}
+async function patch(r, data) { try { await api(`/rest/v1/updates?id=eq.${r.id}`, { method: 'PATCH', json: data }); await show(); } catch (e) { say(e.message, true); } }
+async function del(r) { if (!confirm('Delete "' + r.title + '"?')) return; try { await api(`/rest/v1/updates?id=eq.${r.id}`, { method: 'DELETE' }); await show(); } catch (e) { say(e.message, true); } }
+function edit(r) {
+  editing = r; $('formTitle').textContent = 'Edit update'; $('kind').value = r.kind; $('date').value = r.event_date || '';
+  $('title').value = r.title; $('body').value = r.body; $('pub').checked = r.published; $('save').textContent = 'Save changes'; $('cancel').hidden = false; kindChanged(); scrollTo(0, 0);
+}
+function reset() { editing = null; $('post').reset(); $('formTitle').textContent = 'New update'; $('save').textContent = 'Publish'; $('cancel').hidden = true; kindChanged(); }
+function kindChanged() { const ev = $('kind').value === 'event'; $('dateRow').hidden = !ev; $('date').required = ev; }
+async function shrink(file) {
+  const b = await createImageBitmap(file), s = Math.min(1, 1200 / Math.max(b.width, b.height));
+  const c = document.createElement('canvas'); c.width = Math.round(b.width * s); c.height = Math.round(b.height * s);
+  c.getContext('2d').drawImage(b, 0, 0, c.width, c.height);
+  return new Promise((res) => c.toBlob(res, 'image/jpeg', 0.8));
+}
+$('kind').onchange = kindChanged;
+$('cancel').onclick = reset;
+$('out').onclick = out;
+$('login').onsubmit = async (e) => {
+  e.preventDefault(); say('Signing in...');
+  const j = await auth('password', { email: $('em').value.trim(), password: $('pw').value });
+  if (!j) return say('Wrong email or password.', true);
+  keep({ access_token: j.access_token, refresh_token: j.refresh_token, email: $('em').value.trim() }); say(''); $('pw').value = ''; show();
+};
+$('post').onsubmit = async (e) => {
+  e.preventDefault(); $('save').disabled = true; say('Saving...');
+  try {
+    const data = { title: $('title').value.trim(), body: $('body').value.trim(), kind: $('kind').value, published: $('pub').checked, event_date: $('kind').value === 'event' ? $('date').value : null };
+    const f = $('photo').files[0];
+    if (f) {
+      const name = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
+      await api(`/storage/v1/object/updates/${name}`, { method: 'POST', body: await shrink(f), headers: { 'Content-Type': 'image/jpeg' } });
+      data.photo_url = `${U}/storage/v1/object/public/updates/${name}`;
+    }
+    if (editing) await api(`/rest/v1/updates?id=eq.${editing.id}`, { method: 'PATCH', json: data });
+    else await api('/rest/v1/updates', { method: 'POST', json: data, headers: { Prefer: 'return=minimal' } });
+    reset(); say('Saved. It shows on the website straight away.'); await show();
+  } catch (err) { say('Could not save: ' + err.message, true); }
+  $('save').disabled = false;
+};
+kindChanged();
+if (sess) show();
+</script>
