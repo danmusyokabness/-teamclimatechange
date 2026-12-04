@@ -10,10 +10,12 @@ const fmt = (d: string) => new Date(d).toLocaleDateString('en-GB', { day: 'numer
 ---
 <Base title="Team Climate Change Naivasha | Tree planting and climate action in Naivasha, Kenya"
   description="Team Climate Change Naivasha plants trees, protects wetlands near Lake Naivasha and empowers youth and women in Nakuru County, Kenya. Join us or donate.">
-  <section class="hero"><div class="wrap">
+  <section class="hero"><div class="wrap hero-grid"><div>
     <h1>Empowering communities. Conserving nature.</h1>
     <p>We are a registered community-based environmental organization in Naivasha, Nakuru County. Youth, women, persons with disabilities and senior citizens plant trees, clean up and build green livelihoods with us.</p>
     <a class="btn" href="#give">Donate</a><a class="btn alt" href="#work">See our work</a>
+  </div>
+    <img src="/img/hero-planting.webp" alt="Volunteers and rangers planting a tree sapling together" width="1200" height="900" fetchpriority="high" />
   </div></section>
   <section class="facts" aria-label="Our impact">
     <div><b>50,000+</b>trees planted in schools, riparian areas and public spaces</div>
@@ -26,6 +28,11 @@ const fmt = (d: string) => new Date(d).toLocaleDateString('en-GB', { day: 'numer
       <div><h3>Waste and wetlands</h3><p>Community clean-ups, the 3Rs (reduce, reuse, recycle) and protection of wetlands around Lake Naivasha.</p></div>
       <div><h3>Education and advocacy</h3><p>Environmental awareness forums, climate advocacy and policy dialogue with local stakeholders.</p></div>
       <div><h3>Livelihoods</h3><p>Training and support for youth and women to start eco-friendly enterprises.</p></div>
+    </div>
+    <div class="strip">
+      <img src="/img/longonot-group.webp" alt="Group holding up tree seedlings outside the Mt Longonot National Park headquarters" width="800" height="600" loading="lazy" />
+      <img src="/img/nursery.webp" alt="Two people talking in a tree seedling nursery" width="800" height="600" loading="lazy" />
+      <img src="/img/youth-rangers.webp" alt="Youth volunteers and rangers holding tree seedlings in a grassland" width="800" height="600" loading="lazy" />
     </div></section>
   <section id="updates" class="tint"><div class="wrap"><h2>News and events</h2>
     {events.length > 0 && <><h3>Coming up</h3>{events.map(e => <article class="post"><time datetime={e.event_date!}>{fmt(e.event_date!)}</time><h4>{e.title}</h4><p>{e.body}</p></article>)}</>}
